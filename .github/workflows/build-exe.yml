@@ -1,0 +1,43 @@
+name: 构建 Windows exe
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'easy_macro.py'
+      - 'requirements.txt'
+      - '.github/workflows/build-exe.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: 打包 exe
+        run: |
+          pyinstaller --onefile --windowed --name "键鼠小助手" --clean easy_macro.py
+
+      - name: 上传 exe 制品
+        uses: actions/upload-artifact@v4
+        with:
+          name: 键鼠小助手-windows
+          path: dist/键鼠小助手.exe
+          if-no-files-found: error
+          retention-days: 30
